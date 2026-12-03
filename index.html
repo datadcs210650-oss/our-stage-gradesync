@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
 <script src="/backup-route.js"></script>
-<link rel="stylesheet" href="/osc-appearance.css?v=20261127-header">
-<script src="/osc-appearance.js?v=20261127-header"></script>
+<link rel="stylesheet" href="/osc-appearance.css?v=20261203">
+<script src="/osc-appearance.js?v=20261203"></script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -726,7 +726,7 @@ Object.assign(window,{collection,getDocs,getDoc,addDoc,setDoc,doc,query,where,de
             });
         };
         window.toggleSidebar = function(){ const mobile=window.matchMedia('(max-width:900px)').matches; if(mobile){ document.body.classList.toggle('gs-mobile-hidden'); } else { document.body.classList.toggle('gs-collapsed'); localStorage.setItem('gsSidebarCollapsed', document.body.classList.contains('gs-collapsed')); } };
-        window.toggleThemePanel = function(){ document.getElementById('gs-settings')?.classList.toggle('open'); };
+        window.toggleThemePanel = function(){ if(!window.currentUserData||document.getElementById("app-view")?.style.display!=="flex")return; document.getElementById('gs-settings')?.classList.toggle('open'); };
         window.setTheme = function(mode){window.OSCAppearance?.set(mode);};
         window.setAccent = function(c){ const map={red:['#991b1b','#7f1d1d'],blue:['#1d4ed8','#1e3a8a'],purple:['#6d28d9','#4c1d95'],green:['#047857','#065f46']}; const a=map[c]||map.red; document.documentElement.style.setProperty('--gs-primary',a[0]); document.documentElement.style.setProperty('--gs-primary2',a[1]); localStorage.setItem('gsAccent',c); document.querySelectorAll('.sidebar-gradient').forEach(x=>x.style.background=`linear-gradient(180deg,${a[0]} 0%,${a[1]} 100%)`); };
         (function(){ const t=window.OSCAppearance?.get()?.mode||'system';document.querySelectorAll('.gs-theme-select').forEach(s=>s.value=t); const a=localStorage.getItem('gsAccent')||'red'; window.setAccent(a); if(localStorage.getItem('gsSidebarCollapsed')==='true' && !matchMedia('(max-width:900px)').matches) document.body.classList.add('gs-collapsed'); })();
