@@ -3,7 +3,7 @@
 <head>
 <script src="/backup-route.js"></script>
 <link rel="stylesheet" href="/osc-appearance.css?v=20261203">
-<script src="/osc-appearance.js?v=20261203"></script>
+<script src="/osc-appearance.js?v=20261205-portal2"></script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7699,15 +7699,24 @@ Object.assign(window,{collection,getDocs,getDoc,addDoc,setDoc,doc,query,where,de
  async function profile(uid){const r=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(r.error)throw r.error;if(!r.data)return null;const d=r.data;return{...(d.extra_data||{}),id:d.id,code:d.code,name:d.name,email:d.email,role:d.role,status:d.status||'Active',assignedGroups:d.assigned_groups||[],allowedMenus:d.allowed_menus||[]}}
 
  window.handleLoginCode=()=>window.handleGoogleGraderLogin();
+
  window.handleGoogleGraderLogin=async function(){
    if(navigator.onLine===false)return window.showToast("Cần kết nối mạng để đăng nhập Google.","error");
+   const btn=document.getElementById("login-google");
+   if(btn?.disabled)return;
+   if(btn){btn.disabled=true;btn.setAttribute("aria-busy","true");}
    try{
-     const scoreOrigin = window.location.origin === "https://score.ourstage.io.vn"
+     const scoreOrigin=window.location.origin==="https://score.ourstage.io.vn"
        ? "https://score.ourstage.io.vn" : "https://gradesyncfinal.vercel.app";
-     const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:scoreOrigin + "/",queryParams:{prompt:"select_account"}}});
+     // Supabase owns the redirect/PKCE state and navigates the same browser tab.
+     const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:scoreOrigin+"/",queryParams:{prompt:"select_account"}}});
      if(r.error)throw r.error;
-   }catch(e){window.showToast("Không thể bắt đầu đăng nhập Google: "+(e.message||"Chưa cấu hình OAuth"),"error")}
+   }catch(e){
+     if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");}
+     window.showToast("Không thể bắt đầu đăng nhập Google. Vui lòng thử lại hoặc kiểm tra cấu hình OAuth.","error");
+   }
  };
+ window.addEventListener("pageshow",event=>{if(event.persisted){const btn=document.getElementById("login-google");if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");}}});
  document.getElementById('login-grader-password')?.addEventListener('keydown',e=>{if(e.key==='Enter')window.handleLoginCode()});
 
  window.createAccountByCode=async function(){
